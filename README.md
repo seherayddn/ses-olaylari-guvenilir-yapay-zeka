@@ -11,6 +11,13 @@ Ses olaylarının zamansal analizi ve sesli yapay zekâ modellerinin hata ve bel
 **2. Zaman Çizelgesi** <br>
 <img width="1440" height="1024" alt="2-Zaman Çizelgesi" src="https://github.com/user-attachments/assets/589c590e-c911-4405-b418-32ebd48366ee" />
 
+**2.1. Yeni Dosya Yükle**
+<img width="1440" height="1024" alt="2 1-Yeni Dosya Yükle" src="https://github.com/user-attachments/assets/fa81de58-da2d-4a56-858e-ba79724ec5e3" />
+
+**2.2. Raporu Dışa Aktar**
+<img width="1440" height="1024" alt="2 2-Raporu Dışa Aktar" src="https://github.com/user-attachments/assets/bb9661f8-6f80-40d9-afa1-e093cd04bb3b" />
+
+
 **3. İddia ve Kanıt** <br>
 <img width="1440" height="1024" alt="3-İddia ve Kanıt" src="https://github.com/user-attachments/assets/adb01bdd-7d4f-4896-84ad-fb8d21564d87" />
 
