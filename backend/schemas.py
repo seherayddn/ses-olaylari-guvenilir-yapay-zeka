@@ -60,6 +60,8 @@ class AnalizCevap(BaseModel):
     model_id: int
     genel_guven_skoru: Optional[float] = None
     durum: str
+    soru_metni: Optional[str] = None
     olusturma_tarihi: datetime
 
     model_config = {"from_attributes": True}
+
