@@ -1830,17 +1830,21 @@ elif st.session_state.page == "iddia_kanit":
 
 
 
-                    if soru.strip():
-
-
-
+                    temiz_soru = " ".join(soru.strip().split())
+                    if len(temiz_soru) < 2:
+                        st.warning("L?tfen en az 2 karakterlik anlaml? bir iddia veya soru girin.")
+                    elif len(temiz_soru) > 500:
+                        st.warning("?ddia metni en fazla 500 karakter olabilir.")
+                    elif not mod_sec:
+                        st.warning("L?tfen ge?erli bir model se?in.")
+                    else:
                         try:
 
                             r = requests.post(
 
                                 f"{API_URL}/analyses",
 
-                                json={"ses_kaydi_id": ses_sec["id"], "model_id": mod_sec["id"], "soru_metni": soru},
+                                json={"ses_kaydi_id": ses_sec["id"], "model_id": mod_sec["id"], "soru_metni": temiz_soru},
 
                                 headers=auth_headers(),
 
