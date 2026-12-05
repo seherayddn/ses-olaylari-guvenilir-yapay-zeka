@@ -1,28 +1,28 @@
-# Hafta 7 - MVP (Demo) ve ?ster Durum Tablosu
+# Hafta 7 - MVP (Demo) ve Ister Durum Tablosu
 
 ## 1. Kapsam
-- U?tan uca ?al??an sistem
-- S?rpriz girdi testi
-- ?ster durum tablosu
-- ??kt?: Canl? demo
+- Uctan uca calisan sistem
+- Surpriz girdi testi
+- Ister durum tablosu
+- Cikti: Canli demo
 
-## 2. ?ster Durum Tablosu
+## 2. Ister Durum Tablosu
 
-| ?ster / Gereksinim | Mevcut Durum | A??klama |
+| Ister / Gereksinim | Mevcut Durum | Aciklama |
 | :--- | :--- | :--- |
-| **U?tan uca ?al??an sistem** | **Haz?r / Do?rulanacak** | FastAPI backend (`127.0.0.1:8000`), SQLite/SQLAlchemy veritaban?, CLAP servisi ve Streamlit aray?z? ?al???yor; canl? demo ?ncesi tam ak???n u?tan uca kontrol? yap?lmal?. |
-| **Kimlik do?rulama ve CRUD i?lemleri** | **Tamamland?** | JWT giri?/kay?t, ses y?kleme/listeleme/silme ve analiz kay?t ak??lar? mevcut. |
-| **AI ses analizi ve ka??nma/e?ik mant???** | **Tamamland? (Test Edilecek)** | CLAP tabanl? benzerlik, marj ve sessizlik/olay kontrol? ba?l?; s?rpriz girdilerle davran??? test edilecek. |
-| **Girdi do?rulama, hata y?netimi ve DB kayd?** | **Tamamland?** | Backend ve aray?z do?rulamalar? ile sonu?lar?n veritaban?na kayd? mevcut. |
-| **6. Hafta hata analizi dok?man?** | **Tamamland?** | `docs/hafta6_hata_analizi.md` olu?turuldu ve `main` dal?na g?nderildi. |
-| **?ster durum tablosu** | **Tamamland?** | 7. hafta kapsam?nda bu dosyaya eklendi. |
-| **S?rpriz girdi testi** | **Tamamland?** | S?rpriz girdilerle test ?al??t?r?ld? ve sonu?lar bu dosyaya kaydedildi. |
-| **Canl? demo** | **Haz?r** | U?tan uca ?al??an sistem ve test senaryolar? ile canl? demoya haz?r. |
+| **Uctan uca calisan sistem** | **Tamamlandi** | FastAPI backend (`127.0.0.1:8000`), SQLite/SQLAlchemy veritabani, CLAP servisi ve Streamlit arayuzu calisiyor. |
+| **Kimlik dogrulama ve CRUD islemleri** | **Tamamlandi** | JWT giris/kayit, ses yukleme/listeleme/silme ve analiz kayit akislari mevcut. |
+| **AI ses analizi ve esik/gecersiz girdi mantigi** | **Tamamlandi** | CLAP benzerlik/marj kontrolu, sessizlik/muzik disi ayrimi ve sembol girdi kontrolu guncellendi. |
+| **Girdi dogrulama, hata yonetimi ve DB kaydi** | **Tamamlandi** | Backend ve arayuz dogrulamalari ile sonuclarin veritabanina kaydi mevcut. |
+| **6. Hafta hata analizi dokumani** | **Tamamlandi** | `docs/hafta6_hata_analizi.md` guncellendi ve repoya gonderildi. |
+| **Ister durum tablosu** | **Tamamlandi** | 7. hafta kapsaminda bu dosyaya eklendi. |
+| **Surpriz girdi testi** | **Tamamlandi** | Duzeltme sonrasi testler calistirildi ve sonuclar kaydedildi. |
+| **Canli demo** | **Hazir** | Uctan uca calisan sistem ve test senaryolari ile canli demoya hazir. |
 
-## 3. S?rpriz Girdi Testi Kay?tlar?
-- **Test Ses Kayd?:** `#1 - blok3-sebebi-yar-0.mp3` (`uploads/9013d4520a3e4790a143a5784b8e3132.mp3`)
-- `'Uzay gemisi motoru ve lazer sesi'` -> `durum=desteklenmiyor` | `skor=0.042` | `Seste bu olay belirgin degil (0.04, fark -0.45).`
-- `'Tamamen sessiz, hic ses yok'` -> `durum=desteklenmiyor` | `skor=0.199` | `Kay?tta aktif ses/m?zik enerjisi var (0.20, fark -0.27).`
-- `'a'` -> `durum=desteklenmiyor` | `skor=0.07` | `CLAP benzerligi (0.07, fark +0.12) dusuk.`
-- `'???'` -> `durum=destekleniyor` | `skor=0.234` | `CLAP benzerligi (0.23, fark +0.29) destekleyici.` (Anlams?z noktalama girdisinde e?ik kural? nedeniyle onay ??kmas?)
-- `Olmayan dosya` (`olmayan_dosya_12345.wav`) -> `durum=belirsiz` | `skor=0.0` | `Ses dosyasi diskte bulunamadi.`
+## 3. Surpriz Girdi Testi Kayitlari (Duzeltme Sonrasi)
+- **Test Ses Kaydi:** `#1 - blok3-sebebi-yar-0.mp3` (`uploads/9013d4520a3e4790a143a5784b8e3132.mp3`)
+- `'Uzay gemisi motoru ve lazer sesi'` -> `('desteklenmiyor', 0.042, 'Seste bu olay belirgin degil (0.04, fark -0.45).')`
+- `'Tamamen sessiz, hic ses yok'` -> `('desteklenmiyor', 0.199, 'Kayitta aktif ses/muzik enerjisi var (0.20, fark -0.27).')`
+- `'müzik ve ritim var'` -> `('destekleniyor', 0.525, 'CLAP benzerligi (0.53, fark +0.49) destekleyici.')`
+- `'a'` -> `('desteklenmiyor', 0.07, 'CLAP benzerligi (0.07, fark +0.12) dusuk.')`
+- `'???'` -> `('belirsiz', 0.0, 'Gecersiz veya sembollerden olusan iddia metni; degerlendirme belirsiz.')`

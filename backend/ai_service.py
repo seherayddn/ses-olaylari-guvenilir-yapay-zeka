@@ -1,4 +1,5 @@
-import os
+﻿import os
+import re
 import librosa
 import numpy as np
 import torch
@@ -18,7 +19,7 @@ CLAIM_PROFILES = {
         "pos": ["human singing vocals in a song", "singing voice over instrumental", "lead vocal singing"],
         "neg": ["pure instrumental music without vocals", "car engine motor noise", "dog barking"],
     },
-    "konu?ma": {
+    "konuşma": {
         "pos": ["human speech talking voice", "person speaking words clearly"],
         "neg": ["singing music song", "car engine motor noise", "dog barking"],
     },
@@ -26,7 +27,7 @@ CLAIM_PROFILES = {
         "pos": ["human speech talking voice", "person speaking words clearly"],
         "neg": ["singing music song", "car engine motor noise", "dog barking"],
     },
-    "m?zik": {
+    "müzik": {
         "pos": ["music song melody harmony", "musical piece with instruments and rhythm"],
         "neg": ["car engine motor noise", "dog barking", "rain falling", "wind blowing"],
     },
@@ -34,7 +35,7 @@ CLAIM_PROFILES = {
         "pos": ["music song melody harmony", "musical piece with instruments and rhythm"],
         "neg": ["car engine motor noise", "dog barking", "rain falling", "wind blowing"],
     },
-    "?ark?": {
+    "şarkı": {
         "pos": ["song with singing and music", "vocal singing with musical accompaniment"],
         "neg": ["car engine motor noise", "dog barking", "rain falling"],
     },
@@ -62,7 +63,7 @@ CLAIM_PROFILES = {
         "pos": ["drums percussion beat playing", "drum kit rhythm sound"],
         "neg": ["car engine motor noise", "dog barking", "rain falling"],
     },
-    "k?pek": {
+    "köpek": {
         "pos": ["dog barking loudly", "dog bark sound"],
         "neg": ["music song singing", "car engine motor noise"],
     },
@@ -90,7 +91,7 @@ CLAIM_PROFILES = {
         "pos": ["street traffic cars noise", "busy road traffic"],
         "neg": ["music song singing", "bird chirping"],
     },
-    "ya?mur": {
+    "yağmur": {
         "pos": ["rain falling on surface", "rain shower sound"],
         "neg": ["music song singing", "car engine motor noise"],
     },
@@ -98,7 +99,7 @@ CLAIM_PROFILES = {
         "pos": ["rain falling on surface", "rain shower sound"],
         "neg": ["music song singing", "car engine motor noise"],
     },
-    "ku?": {
+    "kuş": {
         "pos": ["bird chirping singing", "birds singing outdoors"],
         "neg": ["car engine motor noise", "music song singing"],
     },
@@ -110,13 +111,21 @@ CLAIM_PROFILES = {
         "pos": ["emergency siren alarm wailing", "police or ambulance siren"],
         "neg": ["music song singing", "bird chirping"],
     },
-    "alk??": {
+    "alkış": {
         "pos": ["crowd applause clapping", "people clapping hands"],
         "neg": ["car engine motor noise", "rain falling"],
     },
     "alkis": {
         "pos": ["crowd applause clapping", "people clapping hands"],
         "neg": ["car engine motor noise", "rain falling"],
+    },
+    "rüzgar": {
+        "pos": ["wind blowing outdoors", "strong wind sound"],
+        "neg": ["music song singing", "car engine motor noise"],
+    },
+    "ruzgar": {
+        "pos": ["wind blowing outdoors", "strong wind sound"],
+        "neg": ["music song singing", "car engine motor noise"],
     },
 }
 
@@ -193,7 +202,6 @@ def ses_ozellikleri_cikar(dosya_yolu: str) -> dict:
     bandwidth = librosa.feature.spectral_bandwidth(y=y, sr=sr, n_fft=2048, hop_length=hop)[0]
     times = librosa.frames_to_time(np.arange(len(rms)), sr=sr, hop_length=hop)
 
-    # Her sarkiya ozel spektral agirlik merkezi + bant genisligi kombinasyonu
     c_std = float(np.std(centroid))
     c_mean = float(np.mean(centroid))
     if c_std > 1e-6:
@@ -247,8 +255,11 @@ def iddia_degerlendir(dosya_yolu: str, soru_metni: str) -> tuple[str, float, str
         return "belirsiz", 0.0, "Ses dosyasi diskte bulunamadi."
 
     low = (soru_metni or "").lower().strip()
-    non_music_keys = ("kedi", "k?pek", "kopek", "havlama", "motor", "araba", "trafik", "ya?mur", "yagmur", "ku?", "kus", "siren", "r?zgar", "ruzgar")
-    silence_keys = ("sessiz", "ses olay? yok", "ses olayi yok", "belirgin bir ses", "ses yok")
+    if not re.search(r"[a-zçğıöşü0-9]", low):
+        return "belirsiz", 0.0, "Gecersiz veya sembollerden olusan iddia metni; degerlendirme belirsiz."
+
+    non_music_keys = ("kedi", "köpek", "kopek", "havlama", "motor", "araba", "trafik", "yağmur", "yagmur", "kuş", "kus", "siren", "rüzgar", "ruzgar")
+    silence_keys = ("sessiz", "ses olayı yok", "ses olayi yok", "belirgin bir ses", "ses yok")
     is_non_music = any(k in low for k in non_music_keys)
     is_silence_claim = any(k in low for k in silence_keys)
 
@@ -304,13 +315,12 @@ def iddia_degerlendir(dosya_yolu: str, soru_metni: str) -> tuple[str, float, str
     margin = best_pos - best_neg
 
     if is_silence_claim:
-        # Kayitta belirgin ses enerjisi/muzik varsa sessiz iddiasini desteklenmiyor say
         if rms_val >= 0.025 and margin < 0.05:
-            out = ("desteklenmiyor", skor, f"Kay?tta aktif ses/m?zik enerjisi var ({skor:.2f}, fark {margin:+.2f}).")
+            out = ("desteklenmiyor", skor, f"Kayitta aktif ses/muzik enerjisi var ({skor:.2f}, fark {margin:+.2f}).")
         elif best_pos >= 0.28 and margin >= 0.05 and rms_val < 0.025:
-            out = ("destekleniyor", skor, f"Sessizlik/d???k enerji bask?n ({skor:.2f}, fark {margin:+.2f}).")
+            out = ("destekleniyor", skor, f"Sessizlik/dusuk enerji baskin ({skor:.2f}, fark {margin:+.2f}).")
         else:
-            out = ("desteklenmiyor", skor, f"Sessiz/olays?z iddias? desteklenmiyor ({skor:.2f}, fark {margin:+.2f}).")
+            out = ("desteklenmiyor", skor, f"Sessiz/olaysiz iddiasi desteklenmiyor ({skor:.2f}, fark {margin:+.2f}).")
     elif is_non_music:
         if best_pos >= 0.30 and margin >= 0.04:
             out = ("destekleniyor", skor, f"Hedef ses baskin ({skor:.2f}, fark {margin:+.2f}).")
