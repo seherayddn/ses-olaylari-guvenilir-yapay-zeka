@@ -11,3 +11,5 @@ venv/
 *.py[cod]
 .pytest_cache/
 *.sqlite3
+logs/
+*.log

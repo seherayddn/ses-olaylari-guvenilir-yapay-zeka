@@ -5,6 +5,10 @@ import numpy as np
 import torch
 from transformers import ClapModel, ClapProcessor
 
+from backend.logging_config import get_logger
+
+logger = get_logger(__name__)
+
 _MODEL = None
 _PROCESSOR = None
 _FEAT_CACHE = {}
@@ -252,10 +256,12 @@ def ses_ozellikleri_cikar(dosya_yolu: str) -> dict:
 
 def iddia_degerlendir(dosya_yolu: str, soru_metni: str) -> tuple[str, float, str]:
     if not dosya_yolu or not os.path.exists(dosya_yolu):
+        logger.warning("Ses dosyasi diskte bulunamadi: %s", dosya_yolu)
         return "belirsiz", 0.0, "Ses dosyasi diskte bulunamadi."
 
     low = (soru_metni or "").lower().strip()
     if not re.search(r"[a-zçğıöşü0-9]", low):
+        logger.info("Gecersiz iddia metni belirsiz isaretlendi: %r", soru_metni)
         return "belirsiz", 0.0, "Gecersiz veya sembollerden olusan iddia metni; degerlendirme belirsiz."
 
     non_music_keys = ("kedi", "köpek", "kopek", "havlama", "motor", "araba", "trafik", "yağmur", "yagmur", "kuş", "kus", "siren", "rüzgar", "ruzgar")
@@ -334,5 +340,6 @@ def iddia_degerlendir(dosya_yolu: str, soru_metni: str) -> tuple[str, float, str
         else:
             out = ("belirsiz", skor, f"CLAP benzerligi ({skor:.2f}, fark {margin:+.2f}) belirsiz.")
 
+    logger.info("Iddia degerlendirildi | dosya=%s | durum=%s | skor=%.3f | fark=%+.2f", os.path.basename(dosya_yolu), out[0], skor, margin)
     _SCORE_CACHE[cache_key] = out
     return out

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.git/
+logs/
+*.log
+uploads/
+*.db
+*.db-journal
+data/
+notebooks/
+Ses_Analiz_Projesi_mock_up/
