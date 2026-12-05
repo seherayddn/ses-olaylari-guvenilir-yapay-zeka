@@ -1,3 +1,7 @@
+from backend.logging_config import get_logger
+
+logger = get_logger(__name__)
+
 from backend.ai_service import iddia_degerlendir, ses_ozellikleri_cikar
 
 import os
@@ -33,8 +37,8 @@ ALLOWED_EXT = {".wav", ".mp3", ".flac", ".ogg"}
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 app = FastAPI(
-    title="Ses Olaylar? G?venilir Yapay Zek? API",
-    description="Ses olaylar?n?n zamansal analizi, hal?sinasyon tespiti ve kan?t de?erlendirme sistemi backend API'si.",
+    title="Ses Olayları Güvenilir Yapay Zekâ API",
+    description="Ses olaylarının zamansal analizi, halüsinasyon tespiti ve kanıt değerlendirme sistemi backend API'si.",
     version="0.6.0",
 )
 
@@ -61,10 +65,10 @@ def varsayilan_modelleri_ekle():
                     aciklama="Hafta 3 temel referans modeli (Test F1: 0.6002)",
                 ),
                 ModelBilgisi(
-                    model_adi="CLAP + Ka??nma Do?rulama Modeli",
+                    model_adi="CLAP + Ka??nma Doğrulama Modeli",
                     versiyon="v0.6",
                     tur="onerilen",
-                    aciklama="CLAP benzerli?i, marj ve enerji kontrol? ile hal?sinasyon azaltan model",
+                    aciklama="CLAP benzerli?i, marj ve enerji kontrol? ile halüsinasyon azaltan model",
                 ),
             ])
             db.commit()
@@ -77,7 +81,7 @@ def saglik_kontrolu():
     return {"durum": "ok", "servis": "ses-olaylari-api", "surum": "0.6.0"}
 
 
-@app.post("/auth/register", response_model=KullaniciCevap, status_code=status.HTTP_201_CREATED, tags=["Kimlik Do?rulama"])
+@app.post("/auth/register", response_model=KullaniciCevap, status_code=status.HTTP_201_CREATED, tags=["Kimlik Doğrulama"])
 def kayit_ol(veri: KullaniciKayit, db: Session = Depends(get_db)):
     eposta_norm = veri.eposta.strip().lower()
     mevcut = db.query(Kullanici).filter(Kullanici.eposta == eposta_norm).first()
@@ -95,7 +99,7 @@ def kayit_ol(veri: KullaniciKayit, db: Session = Depends(get_db)):
     return yeni
 
 
-@app.post("/auth/login", response_model=TokenCevap, tags=["Kimlik Do?rulama"])
+@app.post("/auth/login", response_model=TokenCevap, tags=["Kimlik Doğrulama"])
 def giris_yap(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     eposta_norm = form_data.username.strip().lower()
     kullanici = db.query(Kullanici).filter(Kullanici.eposta == eposta_norm).first()
@@ -106,7 +110,7 @@ def giris_yap(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = De
     return {"access_token": token, "token_type": "bearer"}
 
 
-@app.get("/auth/me", response_model=KullaniciCevap, tags=["Kimlik Do?rulama"])
+@app.get("/auth/me", response_model=KullaniciCevap, tags=["Kimlik Doğrulama"])
 def profil_getir(kullanici: Kullanici = Depends(aktif_kullanici_getir)):
     return kullanici
 
@@ -116,7 +120,7 @@ def modelleri_listele(db: Session = Depends(get_db)):
     return db.query(ModelBilgisi).all()
 
 
-@app.post("/audios/upload", response_model=SesKaydiCevap, status_code=status.HTTP_201_CREATED, tags=["Ses Kay?tlar?"])
+@app.post("/audios/upload", response_model=SesKaydiCevap, status_code=status.HTTP_201_CREATED, tags=["Ses Kayıtları"])
 def ses_yukle(
     dosya: UploadFile = File(...),
     kullanici: Kullanici = Depends(aktif_kullanici_getir),
@@ -177,7 +181,7 @@ def ses_yukle(
         raise HTTPException(status_code=422, detail=f"Ses dosyas? i?lenemedi: {exc}")
 
 
-@app.get("/audios", response_model=List[SesKaydiCevap], tags=["Ses Kay?tlar?"])
+@app.get("/audios", response_model=List[SesKaydiCevap], tags=["Ses Kayıtları"])
 def sesleri_listele(
     kullanici: Kullanici = Depends(aktif_kullanici_getir),
     db: Session = Depends(get_db),
@@ -203,7 +207,7 @@ def _guvenli_ses_sil_islemi(db, ses_obj):
             pass
 
 
-@app.delete("/audios/{ses_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["Ses Kay?tlar?"])
+@app.delete("/audios/{ses_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["Ses Kayıtları"])
 def ses_sil(
     ses_id: int,
     kullanici: Kullanici = Depends(aktif_kullanici_getir),
@@ -242,7 +246,7 @@ def analiz_baslat(
     try:
         tahmin_durum, guven_skoru, aciklama = iddia_degerlendir(dosya_yolu, veri.soru_metni)
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"AI de?erlendirme servisi hatas?: {exc}")
+        raise HTTPException(status_code=500, detail=f"AI değerlendirme servisi hatas?: {exc}")
 
     kacinma = tahmin_durum in ("desteklenmiyor", "belirsiz")
 
@@ -305,7 +309,7 @@ def analizleri_listele(
     return analizler
 
 
-@app.get("/audio/{ses_id}/features", tags=["Ses Kay?tlar?"])
+@app.get("/audio/{ses_id}/features", tags=["Ses Kayıtları"])
 def ses_ozellik_getir(
     ses_id: int,
     kullanici: Kullanici = Depends(aktif_kullanici_getir),
