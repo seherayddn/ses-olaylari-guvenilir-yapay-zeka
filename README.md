@@ -33,3 +33,7 @@ Ses olaylarının zamansal analizi ve sesli yapay zekâ modellerinin hata ve bel
 **6. Geçmiş Loglar** <br>
 <img width="1440" height="1024" alt="6-Geçmiş Loglar" src="https://github.com/user-attachments/assets/4d80f0a6-c5b4-4a93-9029-a6a42c0046c2" />
 
+## Test ve Performans Raporlari
+- [Tum Test Sonuclari ve Hafta 9 Ciktilar Ozeti](docs/tum_test_sonuclari_ve_hafta9.md)
+- [Hafta 9 - Stres Testi, Testler ve Guvenlik](docs/hafta9_test_guvenlik.md)
+- [Ek Testler, Guvenlik Izolasyonu ve CLAP Performans Notlari](docs/eksik_giderme_ve_performans_notlari.md)
