@@ -86,7 +86,7 @@ def kayit_ol(veri: KullaniciKayit, db: Session = Depends(get_db)):
     eposta_norm = veri.eposta.strip().lower()
     mevcut = db.query(Kullanici).filter(Kullanici.eposta == eposta_norm).first()
     if mevcut:
-        raise HTTPException(status_code=400, detail="Bu e-posta adresi zaten kay?tl?.")
+        raise HTTPException(status_code=400, detail="Bu e-posta adresi zaten kayıtlı.")
 
     yeni = Kullanici(
         ad_soyad=veri.ad_soyad,
@@ -104,7 +104,7 @@ def giris_yap(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = De
     eposta_norm = form_data.username.strip().lower()
     kullanici = db.query(Kullanici).filter(Kullanici.eposta == eposta_norm).first()
     if not kullanici or not sifre_dogrula(form_data.password, kullanici.sifre_hash):
-        raise HTTPException(status_code=401, detail="E-posta veya ?ifre hatal?.")
+        raise HTTPException(status_code=401, detail="E-posta veya şifre hatalı.")
 
     token = token_olustur({"sub": kullanici.eposta})
     return {"access_token": token, "token_type": "bearer"}
@@ -127,13 +127,13 @@ def ses_yukle(
     db: Session = Depends(get_db),
 ):
     if not dosya.filename:
-        raise HTTPException(status_code=400, detail="Ge?erli bir dosya ad? belirtilmelidir.")
+        raise HTTPException(status_code=400, detail="Geçerli bir dosya adı belirtilmelidir.")
 
     uzanti = os.path.splitext(dosya.filename)[1].lower()
     if uzanti not in ALLOWED_EXT:
         raise HTTPException(
             status_code=400,
-            detail=f"Desteklenmeyen dosya bi?imi ({uzanti}). ?zin verilenler: {sorted(ALLOWED_EXT)}",
+            detail=f"Desteklenmeyen dosya biçimi ({uzanti}). İzin verilenler: {sorted(ALLOWED_EXT)}",
         )
 
     benzersiz_ad = f"{uuid.uuid4().hex}{uzanti}"
@@ -143,17 +143,17 @@ def ses_yukle(
         with open(kayit_yolu, "wb") as buffer:
             shutil.copyfileobj(dosya.file, buffer)
     except OSError as exc:
-        raise HTTPException(status_code=500, detail=f"Dosya diske yaz?lamad?: {exc}")
+        raise HTTPException(status_code=500, detail="Dosya diske yazılamadı.")
 
     boyut_byte = os.path.getsize(kayit_yolu)
     if boyut_byte == 0:
         os.remove(kayit_yolu)
-        raise HTTPException(status_code=400, detail="Y?klenen ses dosyas? bo? (0 byte).")
+        raise HTTPException(status_code=400, detail="Yüklenen ses dosyası boş (0 byte).")
 
     boyut_mb = boyut_byte / (1024 * 1024)
     if boyut_mb > MAX_AUDIO_SIZE_MB:
         os.remove(kayit_yolu)
-        raise HTTPException(status_code=400, detail=f"Dosya boyutu {MAX_AUDIO_SIZE_MB} MB s?n?r?n? a??yor.")
+        raise HTTPException(status_code=400, detail=f"Dosya boyutu {MAX_AUDIO_SIZE_MB} MB sınırını aşıyor.")
 
     try:
         ozellik = ses_ozellikleri_cikar(kayit_yolu)
@@ -178,7 +178,7 @@ def ses_yukle(
                 os.remove(kayit_yolu)
             except OSError:
                 pass
-        raise HTTPException(status_code=422, detail=f"Ses dosyas? i?lenemedi: {exc}")
+        raise HTTPException(status_code=422, detail="Ses dosyası işlenemedi.")
 
 
 @app.get("/audios", response_model=List[SesKaydiCevap], tags=["Ses Kayıtları"])
@@ -215,14 +215,14 @@ def ses_sil(
 ):
     ses = db.query(SesKaydi).filter(SesKaydi.id == ses_id, SesKaydi.kullanici_id == kullanici.id).first()
     if not ses:
-        raise HTTPException(status_code=404, detail="Ses kayd? bulunamad?.")
+        raise HTTPException(status_code=404, detail="Ses kaydı bulunamadı.")
     try:
         _guvenli_ses_sil_islemi(db, ses)
     except HTTPException:
         raise
     except Exception as exc:
         db.rollback()
-        raise HTTPException(status_code=500, detail=f"Silme hatas?: {exc}")
+        raise HTTPException(status_code=500, detail="Silme işlemi sırasında hata oluştu.")
 
 
 @app.post("/analyses", response_model=AnalizCevap, status_code=status.HTTP_201_CREATED, tags=["Analizler"])
@@ -233,20 +233,20 @@ def analiz_baslat(
 ):
     ses = db.query(SesKaydi).filter(SesKaydi.id == veri.ses_kaydi_id, SesKaydi.kullanici_id == kullanici.id).first()
     if not ses:
-        raise HTTPException(status_code=404, detail="Ses kayd? bulunamad?.")
+        raise HTTPException(status_code=404, detail="Ses kaydı bulunamadı.")
 
     model = db.query(ModelBilgisi).filter(ModelBilgisi.id == veri.model_id).first()
     if not model:
-        raise HTTPException(status_code=404, detail="Se?ilen model bulunamad?.")
+        raise HTTPException(status_code=404, detail="Seçilen model bulunamadı.")
 
     dosya_yolu = getattr(ses, "dosya_yolu", None) or getattr(ses, "dosya_adi", "")
     if not dosya_yolu or not os.path.exists(dosya_yolu):
-        raise HTTPException(status_code=400, detail="Ses dosyas? sunucuda bulunamad?; kayd? yeniden y?kleyin.")
+        raise HTTPException(status_code=400, detail="Ses dosyası sunucuda bulunamadı; kaydı yeniden yükleyin.")
 
     try:
         tahmin_durum, guven_skoru, aciklama = iddia_degerlendir(dosya_yolu, veri.soru_metni)
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"AI değerlendirme servisi hatas?: {exc}")
+        raise HTTPException(status_code=500, detail="AI değerlendirme servisi sırasında hata oluştu.")
 
     kacinma = tahmin_durum in ("desteklenmiyor", "belirsiz")
 
@@ -286,7 +286,7 @@ def analiz_baslat(
         return analiz
     except Exception as exc:
         db.rollback()
-        raise HTTPException(status_code=500, detail=f"Analiz sonucu veritaban?na kaydedilemedi: {exc}")
+        raise HTTPException(status_code=500, detail="Analiz sonucu veritabanına kaydedilemedi.")
 
 
 @app.get("/analyses", response_model=List[AnalizCevap], tags=["Analizler"])
@@ -317,11 +317,11 @@ def ses_ozellik_getir(
 ):
     ses = db.query(SesKaydi).filter(SesKaydi.id == ses_id, SesKaydi.kullanici_id == kullanici.id).first()
     if not ses:
-        raise HTTPException(status_code=404, detail="Ses kayd? bulunamad?.")
+        raise HTTPException(status_code=404, detail="Ses kaydı bulunamadı.")
     dosya_yolu = getattr(ses, "dosya_yolu", None) or getattr(ses, "dosya_adi", "")
     if not dosya_yolu or not os.path.exists(dosya_yolu):
-        raise HTTPException(status_code=404, detail="Ses dosyas? diskte bulunamad?.")
+        raise HTTPException(status_code=404, detail="Ses dosyası diskte bulunamadı.")
     try:
         return ses_ozellikleri_cikar(dosya_yolu)
     except Exception as exc:
-        raise HTTPException(status_code=422, detail=f"Ses ?zellikleri ??kar?lamad?: {exc}")
+        raise HTTPException(status_code=422, detail="Ses özellikleri çıkarılamadı.")
